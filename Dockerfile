@@ -1,20 +1,16 @@
 FROM python:3.12-slim
 
-# Install system dependencies needed for SHAP/XGBoost
+# Install system dependencies for Pillow/Scikit-learn
 RUN apt-get update && apt-get install -y \
     build-essential \
+    zlib1g-dev \
+    libjpeg-dev \
+    libpng-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-
-# 1. Install dependencies from the internet
-COPY requirements.txt .
+COPY . .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 2. Copy the rest of the code
-COPY . .
-
 EXPOSE 10000
-
-# Render uses port 10000 by default, let's match it
-ENTRYPOINT ["streamlit", "run", "app.py", "--server.port=10000", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "app.py", "--server.port", "10000", "--server.address", "0.0.0.0"]
